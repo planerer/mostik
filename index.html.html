@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мостик — оплата зарубежных сервисов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f6fa; --ink: #14162a; --muted: #5b6079; --line: #d9dcea;
+  --card: #ffffff; --accent: #4a3aff; --on-accent: #ffffff; --hl: #ffc83d;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1120; --ink: #eef0fb; --muted: #a2a7c4; --line: #2a2e4d;
+    --card: #181b33; --accent: #8e83ff; --on-accent: #10112a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1120; --ink: #eef0fb; --muted: #a2a7c4; --line: #2a2e4d;
+  --card: #181b33; --accent: #8e83ff; --on-accent: #10112a; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 "Manrope", system-ui, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+h1, h2, h3 { line-height: 1.1; margin: 0; letter-spacing: -.02em; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Шапка */
+.top { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0; }
+.logo { font-weight: 800; font-size: 1.35rem; text-decoration: none; }
+.logo b { color: var(--accent); }
+.top nav { display: flex; gap: 1.5rem; font-weight: 500; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--ink); }
+@media (max-width: 640px) { .top nav { display: none; } }
+
+/* Hero: слева обещание, справа живой калькулятор — он и есть главная вещь страницы */
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 2.5rem; align-items: start; padding: 2.5rem 0 4rem; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; }
+h1 span { background: linear-gradient(transparent 62%, var(--hl) 62%); }
+.lead { color: var(--muted); max-width: 46ch; margin: 1.25rem 0 0; }
+
+.calc { background: var(--card); border: 1.5px solid var(--ink); border-radius: 22px; padding: 1.4rem; box-shadow: 8px 8px 0 var(--accent); }
+.calc h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+.field { margin-bottom: 1rem; }
+.field > span { display: block; font-size: .9rem; color: var(--muted); margin-bottom: .4rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { font: inherit; font-weight: 500; font-size: .95rem; cursor: pointer; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 99px; padding: .4rem .85rem; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+select, input[type="text"] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: .65rem .8rem; }
+.sum { border-top: 1.5px dashed var(--line); padding-top: .9rem; margin: 1.1rem 0; display: grid; gap: .3rem; }
+.sum div { display: flex; justify-content: space-between; color: var(--muted); }
+.sum .total { color: var(--ink); font-weight: 800; font-size: 1.4rem; margin-top: .3rem; }
+.btn { width: 100%; font: inherit; font-weight: 700; cursor: pointer; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 14px; padding: .9rem 1rem; }
+.btn:hover { filter: brightness(1.08); }
+.result { margin-top: 1rem; padding: .9rem 1rem; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line); font-size: .95rem; }
+.result[hidden] { display: none; }
+.result pre { margin: .5rem 0 0; white-space: pre-wrap; font: inherit; color: var(--muted); }
+.note { font-size: .8rem; color: var(--muted); margin: .8rem 0 0; }
+
+/* Секции */
+section { padding: 3rem 0; border-top: 1.5px solid var(--line); }
+h2.sec { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 800; margin-bottom: 1.5rem; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: s; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 1.2rem; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--hl); color: #14162a; font-weight: 800; margin-bottom: .8rem; }
+.steps h3 { font-size: 1.05rem; margin-bottom: .35rem; }
+.steps p, .why p { margin: 0; color: var(--muted); font-size: .98rem; }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; }
+.why h3 { font-size: 1.15rem; margin-bottom: .4rem; }
+details { border-bottom: 1.5px solid var(--line); padding: 1rem 0; }
+summary { cursor: pointer; font-weight: 700; }
+details p { margin: .6rem 0 0; color: var(--muted); max-width: 62ch; }
+footer { padding: 2rem 0 4rem; color: var(--muted); font-size: .95rem; border-top: 1.5px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">Мост<b>ик</b></a>
+    <nav><a href="#how">Как это работает</a><a href="#why">Почему мы</a><a href="#faq">Вопросы</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Оплатим зарубежный сервис <span>за вас</span></h1>
+        <p class="lead">Выберите сервис и тариф, мы оплатим подписку и пришлём подтверждение. Цена в рублях видна сразу, до заявки, без сюрпризов.</p>
+      </div>
+
+      <div class="calc" id="calc">
+        <h2>Посчитайте стоимость</h2>
+        <div class="field"><span>Сервис</span><div class="chips" id="services" role="group" aria-label="Сервис"></div></div>
+        <label class="field"><span>Тариф</span><select id="plan"></select></label>
+        <div class="sum" aria-live="polite">
+          <div><span>Цена в долларах</span><span id="usd"></span></div>
+          <div><span>Курс ЦБ <span id="rateDate"></span></span><span><span id="rate"></span> ₽ за $1</span></div>
+          
+          <div class="total"><span>Итого</span><span id="total"></span></div>
+        </div>
+        <label class="field"><span>Как с вами связаться</span><input type="text" id="contact" placeholder="@telegram или почта" autocomplete="off"></label>
+        <button class="btn" id="order" type="button">Подготовить заявку</button>
+        <div class="result" id="result" hidden></div>
+        <p class="note">Цены и курс в этом примере условные. Поменяйте их в коде, в блоке SETTINGS.</p>
+      </div>
+    </div>
+
+    <section id="how">
+      <h2 class="sec">Как это работает</h2>
+      <ol class="steps">
+        <li><h3>Выбираете сервис</h3><p>Тариф и срок. Итоговая цена считается сразу.</p></li>
+        <li><h3>Оставляете заявку</h3><p>Пишете, как с вами связаться, и мы подтверждаем детали.</p></li>
+        <li><h3>Оплачиваете в рублях</h3><p>Любым удобным способом, который мы вам назовём.</p></li>
+        <li><h3>Получаете подтверждение</h3><p>Мы оплачиваем подписку и присылаем чек или доступ.</p></li>
+      </ol>
+    </section>
+
+    <section id="why">
+      <h2 class="sec">Почему нам можно доверять</h2>
+      <div class="why">
+        <div><h3>Цена известна заранее</h3><p>Курс и итоговая сумма видны до заявки, без скрытых доплат.</p></div>
+        <div><h3>Подтверждаем каждый платёж</h3><p>После оплаты присылаем чек или скриншот из сервиса.</p></div>
+        <div><h3>Отвечаем людьми</h3><p>Пишите в мессенджер, и вам ответит человек, а не автоответчик.</p></div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2 class="sec">Частые вопросы</h2>
+      <details><summary>Сколько времени занимает оплата?</summary><p>Впишите свой срок, например «обычно до нескольких часов в рабочее время».</p></details>
+      <details><summary>Что, если сервис не подошёл?</summary><p>Опишите свои условия возврата или замены: покупатели ищут этот ответ в первую очередь.</p></details>
+      <details><summary>Нужно ли передавать пароль от аккаунта?</summary><p>Напишите, как именно вы получаете доступ. Лучше обойтись без передачи пароля, если сервис это позволяет.</p></details>
+    </section>
+  </main>
+
+  <footer>Мостик · замените этот текст на ваши контакты и реквизиты.</footer>
+</div>
+
+<script>
+/* ===== SETTINGS: меняйте цифры здесь ===== */
+let RATE = 83.0415;       // курс, ₽ за 1 $ (условный)
+const SERVICES = {     // название → тарифы [название, цена в $]
+  'ChatGPT':           [['Plus, 1 мес', 20], ['Pro, 1 мес', 200]],
+  'Netflix':    [['Standard, 1 мес', 15], ['Premium, 1 мес', 23]],
+  'Spotify':           [['Individual, 1 мес', 12], ['Family, 1 мес', 20]],
+  'Google One': [['200 ГБ, 1 год', 30], ['2 ТБ, 1 год', 100]],
+  'Adobe Creative Cloud':      [['Одно приложение, 1 мес', 23], ['Все приложения, 1 мес', 60]],
+  'Claude':           [['Pro, 1 мес', 20], ['Max, 1 мес', 100]],
+  'YouTube Premium':  [['Individual, 1 мес', 14], ['Family, 1 мес', 23]],
+              
+};
+/* ========================================= */
+
+const rub = n => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' ₽';
+const $ = id => document.getElementById(id);
+let current = Object.keys(SERVICES)[0];
+
+// Кнопки сервисов рисуем циклом из объекта SERVICES
+function drawServices() {
+  $('services').innerHTML = '';
+  Object.keys(SERVICES).forEach(name => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = name;
+    b.setAttribute('aria-pressed', name === current);
+    b.addEventListener('click', () => { current = name; drawServices(); drawPlans(); calc(); });
+    $('services').appendChild(b);
+  });
+}
+function drawPlans() {
+  $('plan').innerHTML = '';
+  SERVICES[current].forEach(([label, usd], i) => {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = label + ' — $' + usd;
+    $('plan').appendChild(o);
+  });
+}
+// Главная формула: цена в $ × курс = рубли
+function calc() {
+  const usd = SERVICES[current][$('plan').value][1];
+  const base = usd * RATE;
+  $('usd').textContent = '$' + usd;
+  $('rate').textContent = RATE.toFixed(2).replace('.', ',');
+  $('total').textContent = rub(base);
+  return { usd, total: base };
+}
+$('plan').addEventListener('change', calc);
+
+// Сервера нет, поэтому «заявка» — готовый текст, который можно скопировать и отправить вам
+$('order').addEventListener('click', async () => {
+  const { total } = calc();
+  const planLabel = SERVICES[current][$('plan').value][0];
+  const contact = $('contact').value.trim() || 'не указан';
+  const text = 'Заявка: ' + current + ', ' + planLabel + '\nИтого: ' + rub(total) + '\nКонтакт: ' + contact;
+  const box = $('result');
+  box.hidden = false;
+  box.innerHTML = '<strong>Заявка готова.</strong><pre></pre>';
+  box.querySelector('pre').textContent = text;
+  try { await navigator.clipboard.writeText(text); box.querySelector('strong').textContent = 'Заявка готова и скопирована.'; } catch (e) { /* буфер недоступен — текст виден выше */ }
+});
+
+drawServices(); drawPlans(); calc();
+
+// ЖИВОЙ КУРС: каждый раз при открытии страницы берём актуальный курс ЦБ.
+// Работает, когда страница лежит на вашем сайте. Внутри превью Claude сторонние
+// запросы заблокированы, и тогда остаётся запасной курс RATE из настроек.
+$('rateDate').textContent = 'на 02.12.2026';
+async function loadRate() {
+  try {
+    const res = await fetch('https://www.cbr-xml-daily.ru/daily_json.js');
+    const data = await res.json();
+    const v = data.Valute.USD.Value;
+    if (typeof v === 'number' && v > 0) {
+      RATE = v;
+      $('rateDate').textContent = 'на ' + new Date(data.Date).toLocaleDateString('ru-RU');
+      calc();
+    }
+  } catch (e) { /* нет сети или запрос заблокирован: остаётся запасной курс */ }
+}
+loadRate();
+</script>
+</body>
+</html>
